@@ -1,6 +1,5 @@
 venv/
 data/
 processed/
-reports/
 __pycache__/
 .ipynb_checkpoints/
