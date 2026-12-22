@@ -1,6 +1,6 @@
 # Automated Visual Quality Inspection System
 
-**Technology: Python | CNN (Convolutional Neural Network) | Deep Learning | OpenCV | TensorFlow/Keras**
+**Technology:** Python | CNN (Convolutional Neural Network) | Deep Learning | OpenCV | TensorFlow/Keras | Streamlit
 
 ## 1. About the Project
 
@@ -40,8 +40,8 @@ This project uses the `casting_512x512` dataset.
 
 | Class | Folder | Label | Original Images |
 |---|---|---:|---:|
-| Acceptable | `Acceptable` | 0 | 519 |
-| Defective | `Defective` | 1 | 781 |
+| Acceptable | `ok_front` | 0 | 519 |
+| Defective | `def_front` | 1 | 781 |
 | **Total** | | | **1,300** |
 
 ## 4. Data Preprocessing
@@ -83,7 +83,7 @@ The dataset was divided into three subsets:
 | Testing | 195 | 78 | 117 |
 | **Total** | **2,210** | **882** | **1,328** |
 
-*The training count includes augmented images.*
+*The training count includes augmented images. Validation and testing contain the original images.*
 
 The processed image data and labels were saved as NumPy (`.npy`) files for efficient loading during model development.
 
@@ -155,18 +155,18 @@ After training, the saved CNN model can be used to classify new product images.
 The prediction process involves:
 
 1. Loading a new product image.
-2. Resizing it to the required input dimensions.
+2. Resizing it to 256 × 256 pixels.
 3. Converting the image into RGB format.
 4. Normalizing pixel values.
 5. Passing the image to the trained CNN model.
-6. Displaying the predicted class and probability.
+6. Displaying the predicted class.
 
 **Prediction Output:**
 
 - Acceptable
 - Defective
 
-The system also displays the input image along with its predicted classification.
+The system displays the uploaded image along with its predicted classification.
 
 ## 8. Technologies Used
 
@@ -179,6 +179,8 @@ The system also displays the input image along with its predicted classification
 | NumPy | Numerical operations and data handling |
 | Matplotlib | Image visualization and performance plots |
 | Scikit-learn | Dataset splitting and model evaluation |
+| Pillow | Image handling in the web application |
+| Streamlit | Web application development |
 | Jupyter Notebook | Development and experimentation |
 | VS Code | Project development environment |
 | Git & GitHub | Version control and project management |
@@ -190,8 +192,8 @@ Automated-Visual-Quality-Inspection/
 │
 ├── data/
 │   └── casting_512x512/
-│       ├── Acceptable/
-│       └── Defective/
+│       ├── ok_front/
+│       └── def_front/
 │
 ├── processed/
 │   └── casting/
@@ -203,8 +205,6 @@ Automated-Visual-Quality-Inspection/
 │       └── y_test.npy
 │
 ├── models/
-│   ├── best_casting_cnn.keras
-│   └── casting_quality_model.keras
 │
 ├── outputs/
 │   ├── confusion_matrix.png
@@ -213,11 +213,13 @@ Automated-Visual-Quality-Inspection/
 │
 ├── preprocess.ipynb
 ├── cnn_model.ipynb
+├── casting_quality_model.keras
+├── app.py
 ├── requirements.txt
 └── README.md
 ```
 
-*The structure above illustrates the main project components. Generated files and model locations should match the actual repository.*
+*The model file is shown in the project root because the current Streamlit application loads it from there. Update the path in `app.py` if you store it inside the `models` folder.*
 
 ## 10. How to Run the Project
 
@@ -250,7 +252,7 @@ venv\Scripts\activate
 ### Step 4: Install Dependencies
 
 ```bash
-pip install tensorflow opencv-python numpy matplotlib scikit-learn ipykernel
+pip install -r requirements.txt
 ```
 
 ### Step 5: Run Data Preprocessing
@@ -261,11 +263,91 @@ Open `preprocess.ipynb` and execute all cells.
 
 Open `cnn_model.ipynb` and execute the cells to load the processed data, build the CNN architecture, train the model, and evaluate its performance.
 
-### Step 7: Perform Predictions
+The trained model should be saved as:
+
+```text
+casting_quality_model.keras
+```
+
+### Step 7: Run Predictions
 
 Load the trained model and provide a product image to obtain its predicted classification.
 
-## 11. Project Outcome
+## 11. Streamlit Web Application and Deployment
+
+A web application was developed using **Streamlit** to make the trained CNN model accessible through a simple user interface.
+
+Instead of manually executing prediction code in a Jupyter Notebook, users can upload a product image through the web application and receive an inspection result.
+
+### Application Features
+
+- Upload casting product images.
+- Display the uploaded product image.
+- Automatically preprocess the uploaded image.
+- Use the trained CNN model to make predictions.
+- Display whether the product is Acceptable or Defective.
+
+### Application Workflow
+
+1. The user uploads a product image.
+2. Streamlit receives the uploaded image.
+3. The image is converted into RGB format.
+4. The image is resized to 256 × 256 pixels.
+5. Pixel values are normalized between 0 and 1.
+6. The processed image is passed to the trained CNN model.
+7. The model predicts the product category.
+8. The application displays the inspection result.
+
+### Application Files
+
+**app.py**
+
+Contains the Streamlit application code, model loading, image preprocessing, prediction logic, and result display.
+
+**requirements.txt**
+
+Contains the Python libraries required to run the application.
+
+### Running the Streamlit Application Locally
+
+Install the required dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run the application:
+
+```bash
+python -m streamlit run app.py
+```
+
+The application opens in the browser at:
+
+```text
+http://localhost:8501
+```
+
+Users can upload a casting product image and view the predicted inspection result.
+
+### Online Deployment
+
+The application can also be hosted online using **Streamlit Community Cloud**.
+
+Deployment steps:
+
+1. Push the project files, including `app.py`, `requirements.txt`, and the trained model, to GitHub.
+2. Visit [Streamlit Community Cloud](https://share.streamlit.io/).
+3. Sign in using the GitHub account.
+4. Select **Create App**.
+5. Choose the project GitHub repository and branch.
+6. Select `app.py` as the main application file.
+7. Click **Deploy**.
+8. Once deployment is successful, access the application using its public URL.
+
+**Note:** The trained model must be accessible to the deployed application. If the model file exceeds GitHub's file-size limits, use Git LFS or an appropriate external model-storage solution.
+
+## 12. Project Outcome
 
 The project demonstrates how deep learning and computer vision can be applied to industrial quality inspection.
 
@@ -276,16 +358,19 @@ It establishes an automated image classification pipeline that:
 - Classifies products as acceptable or defective.
 - Evaluates classification performance using standard metrics.
 - Supports predictions on new product images.
+- Provides a user-friendly interface through Streamlit.
 
-## 12. Future Enhancements
+## 13. Future Enhancements
 
-- Develop a Streamlit web application for image uploads and real-time predictions.
-- Deploy the trained model for practical industrial use.
+- Deploy the application publicly for wider accessibility.
 - Extend the system to identify different types of manufacturing defects.
 - Explore transfer learning architectures to improve classification performance.
+- Integrate the inspection system with industrial cameras and production-line workflows.
+- Add prediction history and inspection reports.
 
 ---
 
 **Project:** Automated Visual Quality Inspection System  
 **Domain:** Artificial Intelligence / Deep Learning / Computer Vision  
-**Model:** Convolutional Neural Network (CNN)
+**Model:** Convolutional Neural Network (CNN)  
+**Web Framework:** Streamlit
